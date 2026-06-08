@@ -520,6 +520,98 @@ em {
 }
 
 /* ═══════════════════════════════════════════════════════════
+   HERO FALLING BLOCKS — playful physics, draggable
+═══════════════════════════════════════════════════════════ */
+.hero-physics {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+.physics-block {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  will-change: transform;
+  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.65);
+  transition:
+    box-shadow 0.2s var(--ease),
+    filter 0.2s var(--ease);
+}
+.physics-block:hover {
+  filter: brightness(1.07);
+}
+.physics-block.is-grabbing {
+  cursor: grabbing;
+  box-shadow: 0 22px 44px -12px rgba(0, 0, 0, 0.75);
+  filter: brightness(1.1);
+}
+
+/* Service-label pill */
+.pb-pill {
+  padding: 15px 26px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-hi);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* Pastel icon square — soft tinted bg + saturated dot */
+.pb-square {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--tint);
+}
+.pb-square::after {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.pb-blue {
+  --tint: rgba(59, 130, 246, 0.16);
+  --dot: #3b82f6;
+}
+.pb-green {
+  --tint: rgba(34, 197, 94, 0.16);
+  --dot: #22c55e;
+}
+.pb-purple {
+  --tint: rgba(167, 139, 250, 0.18);
+  --dot: #a78bfa;
+}
+.pb-pink {
+  --tint: rgba(244, 114, 182, 0.16);
+  --dot: #f472b6;
+}
+.pb-amber {
+  --tint: rgba(251, 191, 36, 0.16);
+  --dot: #fbbf24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-physics {
+    display: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
    STATS
 ═══════════════════════════════════════════════════════════ */
 .stats-section {
