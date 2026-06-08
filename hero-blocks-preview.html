@@ -79,7 +79,7 @@
         const defs = isSmall
           ? [ {t:"pill",label:"Web Design"},{t:"square",c:"pb-blue"},{t:"pill",label:"SEO"},{t:"square",c:"pb-green"},{t:"pill",label:"UI/UX"},{t:"square",c:"pb-purple"} ]
           : [ {t:"pill",label:"Web Design"},{t:"square",c:"pb-blue"},{t:"pill",label:"Kehitys"},{t:"square",c:"pb-pink"},{t:"pill",label:"SEO"},{t:"square",c:"pb-green"},{t:"pill",label:"Brändäys"},{t:"square",c:"pb-amber"},{t:"pill",label:"UI/UX"},{t:"square",c:"pb-purple"} ];
-        const GRAV=0.6,REST=0.32,AIRF=0.992,GROUNDF=0.8,MAXV=40,ITER=6;
+        const GRAV=0.6,REST=0.42,REST_PAIR=0.6,AIRF=0.992,GROUNDF=0.8,MAXV=40,ITER=6;
         const W=()=>layer.clientWidth, H=()=>layer.clientHeight;
         const clamp=(v,lo,hi)=>(v<lo?lo:v>hi?hi:v);
         const n=defs.length;
@@ -109,11 +109,11 @@
           if(ox<oy){
             const dir=a.x+a.w/2<b.x+b.w/2?-1:1;
             if(aF)b.x-=dir*ox;else if(bF)a.x+=dir*ox;else{a.x+=dir*ox/2;b.x-=dir*ox/2;}
-            if(!aF&&!bF){const rel=a.vx-b.vx;const dot=a.x+a.w/2<b.x+b.w/2?rel:-rel;if(dot>0){const imp=rel*(1+REST)/2;a.vx-=imp;b.vx+=imp;}}
+            if(!aF&&!bF){const rel=a.vx-b.vx;const dot=a.x+a.w/2<b.x+b.w/2?rel:-rel;if(dot>0){const imp=rel*(1+REST_PAIR)/2;a.vx-=imp;b.vx+=imp;}}
           }else{
             const aUp=a.y+a.h/2<b.y+b.h/2,upper=aUp?a:b,lower=aUp?b:a,uF=upper===dragging,lF=lower===dragging;
             if(uF)lower.y+=oy;else if(lF)upper.y-=oy;else{upper.y-=oy/2;lower.y+=oy/2;}
-            if(!uF&&!lF){const rel=upper.vy-lower.vy;if(rel>0){const imp=rel*(1+REST)/2;upper.vy-=imp;lower.vy+=imp;}upper.vx*=0.92;}
+            if(!uF&&!lF){const rel=upper.vy-lower.vy;if(rel>0){const imp=rel*(1+REST_PAIR)/2;upper.vy-=imp;lower.vy+=imp;}upper.vx*=0.92;}
           }
         }
         let startTime=null;

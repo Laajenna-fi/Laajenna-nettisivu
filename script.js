@@ -790,7 +790,8 @@ const reducedMotion = window.matchMedia(
 
   // ── Tunables ───────────────────────────────────────────────
   const GRAV = 0.6; // gravity per frame²
-  const REST = 0.32; // bounciness on impact
+  const REST = 0.42; // bounciness against floor / walls
+  const REST_PAIR = 0.6; // bounciness when blocks hit each other
   const AIRF = 0.992; // air drag
   const GROUNDF = 0.8; // horizontal friction on the floor
   const MAXV = 40; // velocity clamp (anti-tunnelling)
@@ -925,7 +926,7 @@ const reducedMotion = window.matchMedia(
         const rel = a.vx - b.vx;
         const dot = a.x + a.w / 2 < b.x + b.w / 2 ? rel : -rel;
         if (dot > 0) {
-          const imp = (rel * (1 + REST)) / 2;
+          const imp = (rel * (1 + REST_PAIR)) / 2;
           a.vx -= imp;
           b.vx += imp;
         }
@@ -946,7 +947,7 @@ const reducedMotion = window.matchMedia(
       if (!uFixed && !lFixed) {
         const rel = upper.vy - lower.vy;
         if (rel > 0) {
-          const imp = (rel * (1 + REST)) / 2;
+          const imp = (rel * (1 + REST_PAIR)) / 2;
           upper.vy -= imp;
           lower.vy += imp;
         }
