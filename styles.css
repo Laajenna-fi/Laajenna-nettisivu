@@ -63,7 +63,9 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  /* clip (not hidden) blocks horizontal scroll without creating a
+     scroll container — hidden would break position: sticky inside. */
+  overflow-x: clip;
 }
 
 body {
@@ -72,7 +74,7 @@ body {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a {
