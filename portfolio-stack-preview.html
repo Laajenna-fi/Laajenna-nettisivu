@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laajenna — Stack scroll preview</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #080c10;
+        --bg-2: #0c1016;
+        --bg-card: #0e1218;
+        --accent: #3b82f6;
+        --text: #efefef;
+        --text-muted: #8d8d8d;
+        --border: rgba(255, 255, 255, 0.065);
+        --border-hi: rgba(255, 255, 255, 0.13);
+        --font-head: "Bricolage Grotesque", system-ui, sans-serif;
+        --font-body: "DM Sans", system-ui, sans-serif;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: 1180px;
+        margin-inline: auto;
+        padding-inline: clamp(20px, 5vw, 48px);
+      }
+
+      /* ── Section heading ──────────────────────────────── */
+      .stack-intro {
+        padding-block: clamp(80px, 14vh, 160px) clamp(20px, 4vh, 40px);
+        text-align: center;
+      }
+      .section-tag {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .section-title {
+        font-family: var(--font-head);
+        font-size: clamp(40px, 8vw, 92px);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        margin-top: 14px;
+      }
+      .section-sub {
+        color: var(--text-muted);
+        font-size: clamp(15px, 1.6vw, 18px);
+        margin-top: 18px;
+      }
+
+      /* ── The stack ────────────────────────────────────── */
+      /* Each "slot" reserves the scroll distance for one card. */
+      .stack {
+        position: relative;
+      }
+      .stack-slot {
+        height: 100vh;
+        /* The sticky card pins inside this slot while you scroll past it. */
+        position: sticky;
+        top: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(16px, 4vh, 48px) clamp(16px, 5vw, 48px);
+      }
+
+      .stack-card {
+        position: relative;
+        width: min(1080px, 100%);
+        height: min(74vh, 680px);
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid var(--border-hi);
+        background: var(--bg-card);
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8);
+        /* transform/opacity are driven by JS as the card gets covered */
+        transform-origin: center top;
+        transition:
+          transform 0.45s var(--ease),
+          opacity 0.45s var(--ease),
+          filter 0.45s var(--ease);
+      }
+
+      /* Left: text content */
+      .card-body {
+        padding: clamp(28px, 4vw, 56px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 18px;
+        background:
+          radial-gradient(
+            120% 120% at 0% 0%,
+            rgba(59, 130, 246, 0.08),
+            transparent 55%
+          ),
+          var(--bg-card);
+      }
+      .card-cat {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.72);
+        background: rgba(8, 12, 16, 0.6);
+        border: 1px solid var(--border);
+        padding: 6px 12px;
+        border-radius: 7px;
+        align-self: flex-start;
+      }
+      .card-title {
+        font-family: var(--font-head);
+        font-size: clamp(30px, 4vw, 50px);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.02;
+      }
+      .card-desc {
+        font-size: clamp(14px, 1.4vw, 16px);
+        line-height: 1.6;
+        color: var(--text-muted);
+        max-width: 46ch;
+      }
+      .card-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .card-tags span {
+        font-size: 12px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        padding: 5px 11px;
+        border-radius: 999px;
+      }
+      .card-link {
+        margin-top: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--accent);
+        text-decoration: none;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        align-self: flex-start;
+        transition: gap 0.25s var(--ease);
+      }
+      .card-link:hover {
+        gap: 12px;
+      }
+
+      /* Right: project image */
+      .card-media {
+        position: relative;
+        overflow: hidden;
+      }
+      .card-media img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+      }
+      .card-media::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          var(--bg-card) 0%,
+          transparent 28%
+        );
+      }
+      .card-year {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        z-index: 2;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: var(--text);
+        background: rgba(8, 12, 16, 0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        padding: 5px 11px;
+        border-radius: 7px;
+      }
+
+      /* Counter ticker in the corner */
+      .card-index {
+        position: absolute;
+        bottom: 18px;
+        left: 22px;
+        z-index: 2;
+        font-family: var(--font-head);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--text-muted);
+      }
+      .card-index b {
+        color: var(--text);
+      }
+
+      /* ── Mobile ───────────────────────────────────────── */
+      @media (max-width: 760px) {
+        .stack-card {
+          grid-template-columns: 1fr;
+          grid-template-rows: 1fr 1fr;
+          height: min(78vh, 640px);
+        }
+        .card-media {
+          order: -1;
+        }
+        .card-media::after {
+          background: linear-gradient(
+            0deg,
+            var(--bg-card) 0%,
+            transparent 45%
+          );
+        }
+        .card-body {
+          padding: clamp(22px, 6vw, 32px);
+          gap: 12px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .stack-slot {
+          position: relative;
+          height: auto;
+          margin-bottom: 28px;
+        }
+        .stack-card {
+          transform: none !important;
+          opacity: 1 !important;
+          filter: none !important;
+        }
+      }
+
+      .outro {
+        text-align: center;
+        padding-block: clamp(80px, 16vh, 200px);
+      }
+      .outro p {
+        color: var(--text-muted);
+        font-size: 15px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="stack-intro">
+      <div class="container">
+        <span class="section-tag">Projektit</span>
+        <h1 class="section-title">Valitut työt</h1>
+        <p class="section-sub">Vieritä alas — projektit pinoutuvat päällekkäin.</p>
+      </div>
+    </header>
+
+    <section class="stack" id="stack">
+      <!-- Card 1 -->
+      <div class="stack-slot">
+        <article class="stack-card">
+          <div class="card-body">
+            <span class="card-cat">SaaS &amp; Saavutettavuustyökalu</span>
+            <h2 class="card-title">WCAG Scan</h2>
+            <p class="card-desc">
+              Automaattinen WCAG 2.x -tarkistustyökalu, joka skannaa minkä
+              tahansa verkkosivuston saavutettavuusvirheet hetkessä ja tuottaa
+              selkeän raportin korjaustoimenpiteineen. Rakennettu SaaS-mallilla,
+              kuukausitilaus Stripellä.
+            </p>
+            <div class="card-tags">
+              <span>Next.js</span><span>TypeScript</span><span>Stripe</span
+              ><span>Vercel</span>
+            </div>
+            <a class="card-link" href="https://wcag-scan.com" target="_blank"
+              >wcag-scan.com &rarr;</a
+            >
+          </div>
+          <div class="card-media">
+            <span class="card-year">2026</span>
+            <span class="card-index"><b>01</b> / 03</span>
+            <img src="img/wcag-scan.png" alt="WCAG Scan etusivu" />
+          </div>
+        </article>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="stack-slot">
+        <article class="stack-card">
+          <div class="card-body">
+            <span class="card-cat">Ravintola &amp; Hallintajärjestelmä</span>
+            <h2 class="card-title">Ravintola Latokaski</h2>
+            <p class="card-desc">
+              Täydellinen digitaalinen paketti helsinkiläiselle ravintolalle.
+              Projekti kattoi brändäyksen nollasta, verkkosivujen suunnittelun
+              ja toteutuksen sekä räätälöidyn hallintajärjestelmän varauksia ja
+              menuja varten.
+            </p>
+            <div class="card-tags">
+              <span>Web Design</span><span>Brändäys</span
+              ><span>Hallintajärjestelmä</span><span>SEO</span>
+            </div>
+            <a
+              class="card-link"
+              href="https://ravintolalatokaski.fi"
+              target="_blank"
+              >ravintolalatokaski.fi &rarr;</a
+            >
+          </div>
+          <div class="card-media">
+            <span class="card-year">2026</span>
+            <span class="card-index"><b>02</b> / 03</span>
+            <img src="img/ravintola.webp" alt="Ravintola Latokaski sisätila" />
+          </div>
+        </article>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="stack-slot">
+        <article class="stack-card">
+          <div class="card-body">
+            <span class="card-cat">Koulutus &amp; Opetus</span>
+            <h2 class="card-title">Urapolku Oy</h2>
+            <p class="card-desc">
+              AI-pohjainen verkkosovellus, joka auttaa käyttäjiä löytämään
+              sopivan ura- tai opiskelupolun. Tekoäly analysoi käyttäjän taustan
+              ja tuottaa personoidut suositukset. Koko infrastruktuuri pyörii
+              AWS:ssä.
+            </p>
+            <div class="card-tags">
+              <span>JavaScript</span><span>AI</span><span>AWS</span>
+            </div>
+            <a class="card-link" href="https://urapolku.fi" target="_blank"
+              >urapolku.fi &rarr;</a
+            >
+          </div>
+          <div class="card-media">
+            <span class="card-year">2026</span>
+            <span class="card-index"><b>03</b> / 03</span>
+            <img src="img/urapolku-2.png" alt="Urapolku etusivu" />
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="outro">
+      <p>Loppu — vieritä takaisin ylös kokeillaksesi uudelleen.</p>
+    </div>
+
+    <script>
+      /* Stacking-card scroll effect.
+         Each card is sticky inside a 100vh slot. As the next slot scrolls up,
+         we scale + dim + lift the card behind it, so cards visibly stack. */
+      (function () {
+        const reduce = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        if (reduce) return;
+
+        const slots = Array.from(document.querySelectorAll(".stack-slot"));
+        const cards = slots.map((s) => s.querySelector(".stack-card"));
+        let ticking = false;
+
+        function update() {
+          ticking = false;
+          const vh = window.innerHeight;
+
+          slots.forEach((slot, i) => {
+            const card = cards[i];
+            if (i === slots.length - 1) {
+              // top card never gets covered
+              card.style.transform = "";
+              card.style.opacity = "1";
+              card.style.filter = "";
+              return;
+            }
+            // progress: 0 while this card is the active one,
+            // 1 once the NEXT slot has fully scrolled into place.
+            const next = slots[i + 1];
+            const rect = next.getBoundingClientRect();
+            // next.top goes from vh (just entering) down to 0 (pinned).
+            let p = 1 - rect.top / vh;
+            p = Math.min(1, Math.max(0, p));
+            // ease
+            const e = p * p * (3 - 2 * p);
+
+            const scale = 1 - e * 0.08; // shrink slightly
+            const lift = -e * 36; // push up so an edge peeks out
+            const dim = 1 - e * 0.55; // fade behind
+            const blur = e * 2; // soft defocus
+
+            card.style.transform =
+              "translateY(" + lift + "px) scale(" + scale + ")";
+            card.style.opacity = String(dim);
+            card.style.filter = "brightness(" + (1 - e * 0.25) + ")" +
+              (blur > 0.05 ? " blur(" + blur.toFixed(2) + "px)" : "");
+          });
+        }
+
+        function onScroll() {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(update);
+          }
+        }
+
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
+        update();
+      })();
+    </script>
+  </body>
+</html>
