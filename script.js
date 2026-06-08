@@ -830,6 +830,9 @@ const reducedMotion = window.matchMedia(
       rest: 0,
       grabOffX: 0,
       grabOffY: 0,
+      dx: Infinity, // last-drawn x/y/angle (forces first write)
+      dy: Infinity,
+      da: Infinity,
     };
     return b;
   });
@@ -861,6 +864,7 @@ const reducedMotion = window.matchMedia(
     b.asleep = false;
     b.rest = 0;
     b.vx = b.vy = 0;
+    kick(); // restart the loop if it had gone idle
     b.el.classList.add("is-grabbing");
     try {
       b.el.setPointerCapture(e.pointerId);
@@ -958,6 +962,14 @@ const reducedMotion = window.matchMedia(
 
   // ── Main loop ──────────────────────────────────────────────
   let startTime = null;
+  let running = false;
+
+  function kick() {
+    if (!running) {
+      running = true;
+      requestAnimationFrame(step);
+    }
+  }
 
   function step(now) {
     if (startTime === null) startTime = now;
@@ -1015,6 +1027,7 @@ const reducedMotion = window.matchMedia(
     }
 
     // sleep + render
+    let awake = dragging !== null;
     for (const b of blocks) {
       if (b !== dragging && b.released && !b.asleep) {
         const speed = Math.abs(b.vx) + Math.abs(b.vy);
@@ -1023,11 +1036,16 @@ const reducedMotion = window.matchMedia(
           if (++b.rest > 26) {
             b.asleep = true;
             b.vx = b.vy = 0;
+            b.angle = 0; // snap upright so no easing is left pending
           }
         } else {
           b.rest = 0;
         }
       }
+      // A block keeps the loop alive while it is falling, settling,
+      // still waiting to drop, or being dragged.
+      if (!b.asleep) awake = true;
+
       const tgt =
         b === dragging
           ? b.angleTarget
@@ -1035,13 +1053,29 @@ const reducedMotion = window.matchMedia(
             ? 0
             : clamp(b.vx * 1.3, -16, 16);
       b.angle += (tgt - b.angle) * 0.14;
-      b.el.style.transform =
-        "translate(" + b.x + "px," + b.y + "px) rotate(" + b.angle + "deg)";
+
+      // Skip the style write when nothing meaningfully changed —
+      // avoids needless compositing once blocks come to rest.
+      if (
+        Math.abs(b.x - b.dx) > 0.05 ||
+        Math.abs(b.y - b.dy) > 0.05 ||
+        Math.abs(b.angle - b.da) > 0.05
+      ) {
+        b.dx = b.x;
+        b.dy = b.y;
+        b.da = b.angle;
+        b.el.style.transform =
+          "translate(" + b.x + "px," + b.y + "px) rotate(" + b.angle + "deg)";
+      }
     }
 
-    requestAnimationFrame(step);
+    if (awake) {
+      requestAnimationFrame(step);
+    } else {
+      running = false; // everything settled — stop burning frames
+    }
   }
-  requestAnimationFrame(step);
+  kick();
 
   // ── Keep blocks inside on resize ───────────────────────────
   let resizeRAF = 0;
@@ -1056,6 +1090,7 @@ const reducedMotion = window.matchMedia(
         b.asleep = false;
         b.rest = 0;
       }
+      kick();
     });
   });
 })();
