@@ -636,6 +636,75 @@ const reducedMotion = window.matchMedia(
 })();
 
 /* ================================================================
+   PORTFOLIO STACKING SCROLL
+   Each card sits in a sticky 100vh slot. As the NEXT slot scrolls
+   into place, the card behind is scaled down, dimmed and softly
+   blurred so the projects visibly stack like a deck. The transform
+   is applied to .portfolio-stack-inner (a wrapper), so it never
+   collides with the card's mouse-tilt or detail-panel transforms.
+================================================================ */
+(function initPortfolioStack() {
+  if (reducedMotion) return;
+
+  const slots = Array.from(document.querySelectorAll(".portfolio-stack-slot"));
+  if (!slots.length) return;
+  const inners = slots.map((s) => s.querySelector(".portfolio-stack-inner"));
+  let ticking = false;
+
+  function update() {
+    ticking = false;
+    const vh = window.innerHeight;
+
+    slots.forEach((slot, i) => {
+      const inner = inners[i];
+      if (!inner) return;
+
+      // Last card is never covered — keep it pristine.
+      if (i === slots.length - 1) {
+        inner.style.transform = "";
+        inner.style.opacity = "1";
+        inner.style.filter = "";
+        return;
+      }
+
+      // Progress: 0 while this card is the active one, 1 once the next
+      // slot has fully scrolled up into the pinned position.
+      const rect = slots[i + 1].getBoundingClientRect();
+      let p = 1 - rect.top / vh;
+      p = Math.min(1, Math.max(0, p));
+      const e = p * p * (3 - 2 * p); // smoothstep
+
+      const scale = 1 - e * 0.07;
+      const lift = -e * 30;
+      const dim = 1 - e * 0.5;
+      const blur = e * 2;
+
+      inner.style.transform =
+        "translateY(" + lift + "px) scale(" + scale + ")";
+      inner.style.opacity = String(dim);
+      inner.style.filter =
+        "brightness(" +
+        (1 - e * 0.22) +
+        ")" +
+        (blur > 0.05 ? " blur(" + blur.toFixed(2) + "px)" : "");
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true },
+  );
+  window.addEventListener("resize", update, { passive: true });
+  update();
+})();
+
+/* ================================================================
    SCROLL PROGRESS BAR
 ================================================================ */
 (function initScrollProgress() {
