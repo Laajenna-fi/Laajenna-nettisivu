@@ -829,6 +829,58 @@ em {
   aspect-ratio: 16 / 7;
 }
 
+/* ── Stacking-scroll portfolio ───────────────────────────────
+   Each card sits in a sticky 100vh slot. As the next slot scrolls
+   up, the card behind is scaled + dimmed (driven by JS on the
+   .portfolio-stack-inner wrapper) so cards visibly stack. The
+   transform lives on the wrapper, never the card, so the existing
+   mouse-tilt and "+" detail-panel logic keep working untouched. */
+.portfolio-stack {
+  grid-column: 1 / -1;
+  position: relative;
+}
+.portfolio-stack-slot {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: clamp(72px, 9vh, 116px);
+}
+.portfolio-stack-inner {
+  width: 100%;
+  transform-origin: center top;
+  transition:
+    transform 0.45s var(--ease),
+    opacity 0.45s var(--ease),
+    filter 0.45s var(--ease);
+  will-change: transform, opacity, filter;
+}
+/* Taller cards so one project fills the viewport at a time */
+.portfolio-stack .portfolio-large {
+  aspect-ratio: auto;
+  height: min(72vh, 600px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-stack-slot {
+    position: static;
+    min-height: 0;
+    padding-block: 0;
+    margin-bottom: 16px;
+  }
+  .portfolio-stack-inner {
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  .portfolio-stack .portfolio-large {
+    aspect-ratio: 16 / 7;
+    height: auto;
+  }
+}
+
 .portfolio-img {
   position: absolute;
   inset: 0;

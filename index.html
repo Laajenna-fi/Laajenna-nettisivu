@@ -597,7 +597,13 @@
                 ]
               }
             </script>
-            <!-- Card: wcag-scan.com -->
+            <!-- Stacking-scroll wrapper: each card pins full-screen, then the
+                 next slides up and stacks over it. Cards themselves are
+                 unchanged — "+" detail buttons & panels still work. -->
+            <div class="portfolio-stack">
+              <!-- Card: wcag-scan.com -->
+              <div class="portfolio-stack-slot">
+                <div class="portfolio-stack-inner">
             <div class="portfolio-card portfolio-large reveal-up" data-delay="0">
               <div class="portfolio-img">
                 <img
@@ -650,8 +656,12 @@
                 </div>
               </div>
             </div>
+                </div>
+              </div>
 
-            <!-- Card: Ravintola Latokaski -->
+              <!-- Card: Ravintola Latokaski -->
+              <div class="portfolio-stack-slot">
+                <div class="portfolio-stack-inner">
             <div class="portfolio-card portfolio-large reveal-up" data-delay="1">
               <div class="portfolio-img">
                 <img
@@ -704,8 +714,12 @@
                 </div>
               </div>
             </div>
+                </div>
+              </div>
 
-            <!-- Card: Urapolku -->
+              <!-- Card: Urapolku -->
+              <div class="portfolio-stack-slot">
+                <div class="portfolio-stack-inner">
             <div class="portfolio-card portfolio-large reveal-up" data-delay="2">
               <div class="portfolio-img">
                 <img
@@ -758,6 +772,10 @@
                 </div>
               </div>
             </div>
+                </div>
+              </div>
+            </div>
+            <!-- /portfolio-stack -->
 
             <!-- Full-width CTA card -->
             <div class="portfolio-card portfolio-next reveal-up" data-delay="3">
