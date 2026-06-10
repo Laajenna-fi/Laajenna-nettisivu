@@ -600,6 +600,13 @@ const reducedMotion = window.matchMedia(
     const panel = card.querySelector(".portfolio-detail-panel");
     if (!openBtn || !closeBtn || !panel) return;
 
+    function isInteractiveTarget(target) {
+      return Boolean(
+        target &&
+        target.closest("a, button, input, textarea, select, label, summary"),
+      );
+    }
+
     function openPanel() {
       card.style.transform = "";
       card.classList.add("detail-open");
@@ -613,8 +620,19 @@ const reducedMotion = window.matchMedia(
       panel.setAttribute("aria-hidden", "true");
     }
 
+    card.addEventListener("click", (e) => {
+      if (card.classList.contains("detail-open")) return;
+      if (isInteractiveTarget(e.target)) return;
+      openPanel();
+    });
+
     openBtn.addEventListener("click", openPanel);
     closeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closePanel();
+    });
+    panel.addEventListener("click", (e) => {
+      if (isInteractiveTarget(e.target)) return;
       e.stopPropagation();
       closePanel();
     });
@@ -679,8 +697,7 @@ const reducedMotion = window.matchMedia(
       const dim = 1 - e * 0.5;
       const blur = e * 2;
 
-      inner.style.transform =
-        "translateY(" + lift + "px) scale(" + scale + ")";
+      inner.style.transform = "translateY(" + lift + "px) scale(" + scale + ")";
       inner.style.opacity = String(dim);
       inner.style.filter =
         "brightness(" +
@@ -875,8 +892,7 @@ const reducedMotion = window.matchMedia(
   const blocks = defs.map((d, i) => {
     const el = document.createElement("div");
     el.className =
-      "physics-block " +
-      (d.t === "pill" ? "pb-pill" : "pb-square " + d.c);
+      "physics-block " + (d.t === "pill" ? "pb-pill" : "pb-square " + d.c);
     if (d.label) el.textContent = d.label;
     layer.appendChild(el);
 
@@ -887,7 +903,11 @@ const reducedMotion = window.matchMedia(
       el,
       w,
       h,
-      x: clamp(spread * W() - w / 2 + (Math.random() - 0.5) * 36, 8, Math.max(8, W() - w - 8)),
+      x: clamp(
+        spread * W() - w / 2 + (Math.random() - 0.5) * 36,
+        8,
+        Math.max(8, W() - w - 8),
+      ),
       y: -h - 80 - Math.random() * 260,
       vx: (Math.random() - 0.5) * 2,
       vy: 0,
