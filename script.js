@@ -842,208 +842,208 @@ const reducedMotion = window.matchMedia(
    settle/stack on the marquee line (hero floor), and can be grabbed
    and thrown with mouse or touch. Honours prefers-reduced-motion.
 ================================================================ */
-(function initHeroPhysics() {
-  if (reducedMotion) return;
+/* (function initHeroPhysics() {
+//   if (reducedMotion) return;
 
-  const hero = document.getElementById("hero");
-  const layer = document.getElementById("heroPhysics");
-  if (!hero || !layer) return;
+//   const hero = document.getElementById("hero");
+//   const layer = document.getElementById("heroPhysics");
+//   if (!hero || !layer) return;
 
-  const isSmall = window.matchMedia("(max-width: 640px)").matches;
+//   const isSmall = window.matchMedia("(max-width: 640px)").matches;
 
-  // Block recipe — alternating service-label pills + pastel dot squares
-  const defs = isSmall
-    ? [
-        { t: "pill", label: "Web Design" },
-        { t: "square", c: "pb-blue" },
-        { t: "pill", label: "SEO" },
-        { t: "square", c: "pb-green" },
-        { t: "pill", label: "UI/UX" },
-        { t: "square", c: "pb-purple" },
-      ]
-    : [
-        { t: "pill", label: "Web Design" },
-        { t: "square", c: "pb-blue" },
-        { t: "pill", label: "Kehitys" },
-        { t: "square", c: "pb-pink" },
-        { t: "pill", label: "SEO" },
-        { t: "square", c: "pb-green" },
-        { t: "pill", label: "Brändäys" },
-        { t: "square", c: "pb-amber" },
-        { t: "pill", label: "UI/UX" },
-        { t: "square", c: "pb-purple" },
-      ];
+//   // Block recipe — alternating service-label pills + pastel dot squares
+//   const defs = isSmall
+//     ? [
+//         { t: "pill", label: "Web Design" },
+//         { t: "square", c: "pb-blue" },
+//         { t: "pill", label: "SEO" },
+//         { t: "square", c: "pb-green" },
+//         { t: "pill", label: "UI/UX" },
+//         { t: "square", c: "pb-purple" },
+//       ]
+//     : [
+//         { t: "pill", label: "Web Design" },
+//         { t: "square", c: "pb-blue" },
+//         { t: "pill", label: "Kehitys" },
+//         { t: "square", c: "pb-pink" },
+//         { t: "pill", label: "SEO" },
+//         { t: "square", c: "pb-green" },
+//         { t: "pill", label: "Brändäys" },
+//         { t: "square", c: "pb-amber" },
+//         { t: "pill", label: "UI/UX" },
+//         { t: "square", c: "pb-purple" },
+//       ];
 
-  // ── Tunables ───────────────────────────────────────────────
-  const GRAV = 0.6; // gravity per frame²
-  const REST = 0.42; // bounciness against floor / walls
-  const REST_PAIR = 0.6; // bounciness when blocks hit each other
-  const AIRF = 0.992; // air drag
-  const GROUNDF = 0.8; // horizontal friction on the floor
-  const MAXV = 40; // velocity clamp (anti-tunnelling)
-  const ITER = 6; // constraint solver passes per frame
+//   // ── Tunables ───────────────────────────────────────────────
+//   const GRAV = 0.6; // gravity per frame²
+//   const REST = 0.42; // bounciness against floor / walls
+//   const REST_PAIR = 0.6; // bounciness when blocks hit each other
+//   const AIRF = 0.992; // air drag
+//   const GROUNDF = 0.8; // horizontal friction on the floor
+//   const MAXV = 40; // velocity clamp (anti-tunnelling)
+//   const ITER = 6; // constraint solver passes per frame
 
-  const W = () => layer.clientWidth;
-  const H = () => layer.clientHeight;
-  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+//   const W = () => layer.clientWidth;
+//   const H = () => layer.clientHeight;
+//   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
-  // ── Build blocks ───────────────────────────────────────────
-  const n = defs.length;
-  const blocks = defs.map((d, i) => {
-    const el = document.createElement("div");
-    el.className =
-      "physics-block " + (d.t === "pill" ? "pb-pill" : "pb-square " + d.c);
-    if (d.label) el.textContent = d.label;
-    layer.appendChild(el);
+//   // ── Build blocks ───────────────────────────────────────────
+//   const n = defs.length;
+//   const blocks = defs.map((d, i) => {
+//     const el = document.createElement("div");
+//     el.className =
+//       "physics-block " + (d.t === "pill" ? "pb-pill" : "pb-square " + d.c);
+//     if (d.label) el.textContent = d.label;
+//     layer.appendChild(el);
 
-    const w = el.offsetWidth;
-    const h = el.offsetHeight;
-    const spread = (i + 0.5) / n;
-    const b = {
-      el,
-      w,
-      h,
-      x: clamp(
-        spread * W() - w / 2 + (Math.random() - 0.5) * 36,
-        8,
-        Math.max(8, W() - w - 8),
-      ),
-      y: -h - 80 - Math.random() * 260,
-      vx: (Math.random() - 0.5) * 2,
-      vy: 0,
-      angle: (Math.random() - 0.5) * 26,
-      angleTarget: 0,
-      delay: i * 130 + Math.random() * 120,
-      released: false,
-      asleep: false,
-      rest: 0,
-      grabOffX: 0,
-      grabOffY: 0,
-    };
-    return b;
-  });
+//     const w = el.offsetWidth;
+//     const h = el.offsetHeight;
+//     const spread = (i + 0.5) / n;
+//     const b = {
+//       el,
+//       w,
+//       h,
+//       x: clamp(
+//         spread * W() - w / 2 + (Math.random() - 0.5) * 36,
+//         8,
+//         Math.max(8, W() - w - 8),
+//       ),
+//       y: -h - 80 - Math.random() * 260,
+//       vx: (Math.random() - 0.5) * 2,
+//       vy: 0,
+//       angle: (Math.random() - 0.5) * 26,
+//       angleTarget: 0,
+//       delay: i * 130 + Math.random() * 120,
+//       released: false,
+//       asleep: false,
+//       rest: 0,
+//       grabOffX: 0,
+//       grabOffY: 0,
+//     };
+//     return b;
+//   });
 
-  // Pills are measured before the web font loads — re-measure once
-  // fonts are ready so collision boxes match the final rendered size.
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => {
-      for (const b of blocks) {
-        b.w = b.el.offsetWidth;
-        b.h = b.el.offsetHeight;
-      }
-    });
-  }
+//   // Pills are measured before the web font loads — re-measure once
+//   // fonts are ready so collision boxes match the final rendered size.
+//   if (document.fonts && document.fonts.ready) {
+//     document.fonts.ready.then(() => {
+//       for (const b of blocks) {
+//         b.w = b.el.offsetWidth;
+//         b.h = b.el.offsetHeight;
+//       }
+//     });
+//   }
 
-  // ── Pointer / drag state ───────────────────────────────────
-  let dragging = null;
-  const pointer = { x: 0, y: 0, px: 0, py: 0 };
+//   // ── Pointer / drag state ───────────────────────────────────
+//   let dragging = null;
+//   const pointer = { x: 0, y: 0, px: 0, py: 0 };
 
-  function localPoint(e) {
-    const r = layer.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
-  }
+//   function localPoint(e) {
+//     const r = layer.getBoundingClientRect();
+//     return { x: e.clientX - r.left, y: e.clientY - r.top };
+//   }
 
-  function onDown(e, b) {
-    e.preventDefault();
-    dragging = b;
-    b.released = true;
-    b.asleep = false;
-    b.rest = 0;
-    b.vx = b.vy = 0;
-    b.el.classList.add("is-grabbing");
-    try {
-      b.el.setPointerCapture(e.pointerId);
-    } catch (_) {}
-    const p = localPoint(e);
-    pointer.x = pointer.px = p.x;
-    pointer.y = pointer.py = p.y;
-    b.grabOffX = p.x - b.x;
-    b.grabOffY = p.y - b.y;
-  }
+//   function onDown(e, b) {
+//     e.preventDefault();
+//     dragging = b;
+//     b.released = true;
+//     b.asleep = false;
+//     b.rest = 0;
+//     b.vx = b.vy = 0;
+//     b.el.classList.add("is-grabbing");
+//     try {
+//       b.el.setPointerCapture(e.pointerId);
+//     } catch (_) {}
+//     const p = localPoint(e);
+//     pointer.x = pointer.px = p.x;
+//     pointer.y = pointer.py = p.y;
+//     b.grabOffX = p.x - b.x;
+//     b.grabOffY = p.y - b.y;
+//   }
 
-  function onMove(e) {
-    if (!dragging) return;
-    const p = localPoint(e);
-    pointer.px = pointer.x;
-    pointer.py = pointer.y;
-    pointer.x = p.x;
-    pointer.y = p.y;
-  }
+//   function onMove(e) {
+//     if (!dragging) return;
+//     const p = localPoint(e);
+//     pointer.px = pointer.x;
+//     pointer.py = pointer.y;
+//     pointer.x = p.x;
+//     pointer.y = p.y;
+//   }
 
-  function onUp() {
-    if (!dragging) return;
-    const b = dragging;
-    b.el.classList.remove("is-grabbing");
-    b.vx = clamp(pointer.x - pointer.px, -MAXV, MAXV);
-    b.vy = clamp(pointer.y - pointer.py, -MAXV, MAXV);
-    dragging = null;
-  }
+//   function onUp() {
+//     if (!dragging) return;
+//     const b = dragging;
+//     b.el.classList.remove("is-grabbing");
+//     b.vx = clamp(pointer.x - pointer.px, -MAXV, MAXV);
+//     b.vy = clamp(pointer.y - pointer.py, -MAXV, MAXV);
+//     dragging = null;
+//   }
 
-  blocks.forEach((b) => {
-    b.el.addEventListener("pointerdown", (e) => onDown(e, b));
-  });
-  window.addEventListener("pointermove", onMove, { passive: true });
-  window.addEventListener("pointerup", onUp);
-  window.addEventListener("pointercancel", onUp);
+//   blocks.forEach((b) => {
+//     b.el.addEventListener("pointerdown", (e) => onDown(e, b));
+//   });
+//   window.addEventListener("pointermove", onMove, { passive: true });
+//   window.addEventListener("pointerup", onUp);
+//   window.addEventListener("pointercancel", onUp);
 
-  // ── Collision resolution between two blocks (AABB) ─────────
-  function resolvePair(a, b) {
-    if (!a.released || !b.released) return;
-    if (a.asleep && b.asleep && a !== dragging && b !== dragging) return;
+//   // ── Collision resolution between two blocks (AABB) ─────────
+//   function resolvePair(a, b) {
+//     if (!a.released || !b.released) return;
+//     if (a.asleep && b.asleep && a !== dragging && b !== dragging) return;
 
-    const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-    const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-    if (ox <= 0 || oy <= 0) return;
+//     const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+//     const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+//     if (ox <= 0 || oy <= 0) return;
 
-    const aFixed = a === dragging;
-    const bFixed = b === dragging;
-    if (Math.max(ox, oy) > 2) {
-      if (!aFixed) a.asleep = false;
-      if (!bFixed) b.asleep = false;
-    }
+//     const aFixed = a === dragging;
+//     const bFixed = b === dragging;
+//     if (Math.max(ox, oy) > 2) {
+//       if (!aFixed) a.asleep = false;
+//       if (!bFixed) b.asleep = false;
+//     }
 
-    if (ox < oy) {
-      // separate horizontally
-      const dir = a.x + a.w / 2 < b.x + b.w / 2 ? -1 : 1;
-      if (aFixed) b.x -= dir * ox;
-      else if (bFixed) a.x += dir * ox;
-      else {
-        a.x += (dir * ox) / 2;
-        b.x -= (dir * ox) / 2;
-      }
-      if (!aFixed && !bFixed) {
-        const rel = a.vx - b.vx;
-        const dot = a.x + a.w / 2 < b.x + b.w / 2 ? rel : -rel;
-        if (dot > 0) {
-          const imp = (rel * (1 + REST_PAIR)) / 2;
-          a.vx -= imp;
-          b.vx += imp;
-        }
-      }
-    } else {
-      // separate vertically (stacking)
-      const aUp = a.y + a.h / 2 < b.y + b.h / 2;
-      const upper = aUp ? a : b;
-      const lower = aUp ? b : a;
-      const uFixed = upper === dragging;
-      const lFixed = lower === dragging;
-      if (uFixed) lower.y += oy;
-      else if (lFixed) upper.y -= oy;
-      else {
-        upper.y -= oy / 2;
-        lower.y += oy / 2;
-      }
-      if (!uFixed && !lFixed) {
-        const rel = upper.vy - lower.vy;
-        if (rel > 0) {
-          const imp = (rel * (1 + REST_PAIR)) / 2;
-          upper.vy -= imp;
-          lower.vy += imp;
-        }
-        upper.vx *= 0.92;
-      }
-    }
-  }
+//     if (ox < oy) {
+//       // separate horizontally
+//       const dir = a.x + a.w / 2 < b.x + b.w / 2 ? -1 : 1;
+//       if (aFixed) b.x -= dir * ox;
+//       else if (bFixed) a.x += dir * ox;
+//       else {
+//         a.x += (dir * ox) / 2;
+//         b.x -= (dir * ox) / 2;
+//       }
+//       if (!aFixed && !bFixed) {
+//         const rel = a.vx - b.vx;
+//         const dot = a.x + a.w / 2 < b.x + b.w / 2 ? rel : -rel;
+//         if (dot > 0) {
+//           const imp = (rel * (1 + REST_PAIR)) / 2;
+//           a.vx -= imp;
+//           b.vx += imp;
+//         }
+//       }
+//     } else {
+//       // separate vertically (stacking)
+//       const aUp = a.y + a.h / 2 < b.y + b.h / 2;
+//       const upper = aUp ? a : b;
+//       const lower = aUp ? b : a;
+//       const uFixed = upper === dragging;
+//       const lFixed = lower === dragging;
+//       if (uFixed) lower.y += oy;
+//       else if (lFixed) upper.y -= oy;
+//       else {
+//         upper.y -= oy / 2;
+//         lower.y += oy / 2;
+//       }
+//       if (!uFixed && !lFixed) {
+//         const rel = upper.vy - lower.vy;
+//         if (rel > 0) {
+//           const imp = (rel * (1 + REST_PAIR)) / 2;
+//           upper.vy -= imp;
+//           lower.vy += imp;
+//         }
+//         upper.vx *= 0.92;
+//       }
+//     }
+//   }
 
   // ── Main loop ──────────────────────────────────────────────
   let startTime = null;
@@ -1147,4 +1147,4 @@ const reducedMotion = window.matchMedia(
       }
     });
   });
-})();
+})(); */

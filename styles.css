@@ -880,6 +880,50 @@ em {
   height: min(72vh, 600px);
 }
 
+/* Custom blue arrow cursor for project links.
+   Uses two SVG data-URIs (normal + hover) and falls back to `auto`.
+   Also force-applies inside the detail-open state to override the
+   circular 'x' cursor. */
+:root {
+  --cursor-arrow:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M6 16H21' stroke='%233B82F6' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M17 10l8 6-8 6' fill='none' stroke='%233B82F6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      7 16,
+    pointer;
+  --cursor-arrow-hover:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M7 20H24' stroke='%233B82F6' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M20 13l9 7-9 7' fill='none' stroke='%233B82F6' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      8 20,
+    pointer;
+}
+
+.portfolio-card .portfolio-link,
+.portfolio-card .pdp-ext-link {
+  cursor: var(--cursor-arrow) !important;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-block;
+}
+
+.portfolio-card .portfolio-link:hover,
+.portfolio-card .pdp-ext-link:hover {
+  cursor: var(--cursor-arrow-hover) !important;
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(1.08);
+}
+
+/* Ensure the link cursor overrides the detail-open global cursor */
+.portfolio-card.detail-open .portfolio-link,
+.portfolio-card.detail-open .pdp-ext-link {
+  cursor: var(--cursor-arrow) !important;
+}
+.portfolio-card.detail-open .portfolio-link:hover,
+.portfolio-card.detail-open .pdp-ext-link:hover {
+  cursor: var(--cursor-arrow-hover) !important;
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(1.08);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .portfolio-stack-slot {
     position: static;
