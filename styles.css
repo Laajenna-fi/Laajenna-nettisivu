@@ -1463,6 +1463,11 @@ em {
   margin-bottom: 6px;
   max-width: 50ch;
   margin-inline: auto;
+  margin-top: 10px;
+}
+
+.contact-title-container {
+  margin-block: 0 66px;
 }
 
 .cta-headline {
@@ -1472,8 +1477,30 @@ em {
   letter-spacing: -0.04em;
   line-height: 1;
   color: var(--accent);
-  margin-block: 0 16px;
   cursor: pointer;
+}
+
+.contact-container {
+  display: flex;
+  gap: 7%;
+  max-width: 1200px;
+  width: 100%;
+}
+
+.contact-form-container {
+  /* width: 100%;
+  max-width: 1000px; */
+  flex: 5;
+}
+
+.calendly-widget-container {
+  /* width: 100%;
+  max-width: 600px; */
+  flex: 3;
+}
+
+#calendlyWidget {
+  height: 650px !important;
 }
 
 .cta-sub {
@@ -1484,6 +1511,17 @@ em {
 .cta-label {
   justify-content: center;
   margin-bottom: 20px;
+}
+
+@media (max-width: 1024px) {
+  .contact-container {
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  #calendlyWidget {
+    height: 100vh !important;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1745,11 +1783,11 @@ em {
 ═══════════════════════════════════════════════════════════ */
 .contact-form {
   width: 100%;
-  max-width: 600px;
+  /* max-width: 600px; */
   margin-top: 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 26px;
 }
 .form-row {
   display: grid;
@@ -1842,7 +1880,7 @@ em {
 
 /* contact card */
 .contact-card {
-  max-width: 600px;
+  /* max-width: 600px; */
   margin: 0 auto;
   margin-top: 50px;
   padding: 32px 20px;

@@ -1339,111 +1339,124 @@
         <div class="cta-glow"></div>
         <div class="container">
           <div class="cta-inner reveal-up">
-            <h2 class="cta-headline">Aloitetaan</h2>
-            <div class="section-label cta-label">
-              <span class="section-tag">Ota yhteyttä</span>
-            </div>
-            <p class="cta-question">
-              Onko yrityksesi valmis laajentumaan verkossa?
-            </p>
-
-            <form class="contact-form" id="contactForm" novalidate>
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="contactName">Nimi</label>
-                  <input
-                    type="text"
-                    id="contactName"
-                    name="name"
-                    placeholder="Matti Meikäläinen"
-                    autocomplete="name"
-                    aria-describedby="formStatus"
-                    required
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="contactEmail">Sähköposti</label>
-                  <input
-                    type="email"
-                    id="contactEmail"
-                    name="email"
-                    placeholder="matti@yritys.fi"
-                    autocomplete="email"
-                    aria-describedby="formStatus"
-                    required
-                  />
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="contactMessage">Viesti</label>
-                <textarea
-                  id="contactMessage"
-                  name="message"
-                  placeholder="Kerro projektistasi..."
-                  rows="4"
-                  aria-describedby="formStatus"
-                  required
-                ></textarea>
-              </div>
-              <div class="form-footer">
-                <button type="submit" class="btn btn-primary" id="formSubmit">
-                  <span class="submit-label">Lähetä viesti</span>
-                  <span class="submit-spinner" aria-hidden="true"></span>
-                </button>
-                <p class="form-status" id="formStatus" aria-live="polite"></p>
-              </div>
-            </form>
-          </div>
-
-          <!-- TODO: contact card -->
-          <div
-            class="portfolio-card portfolio-next reveal-up contact-card"
-            data-delay="3"
-          >
-            <div class="contact-card-profile-info">
-              <div class="contact-card-img">
-                <img
-                  src="/img/Adem.png"
-                  alt="Adem Ottoman"
-                  loading="lazy"
-                  decoding="async"
-                  width="1769"
-                  height="1769"
-                />
-              </div>
-              <div>
-                <h2>Adem Ottoman</h2>
-                <p class="contact-card-title">CO-FOUNDER, CEO</p>
-              </div>
-            </div>
-            <div class="contact-card-details">
-              <ul>
-                <li>
-                  <img src="/img/phone-icon.svg" alt="Puhelin" />
-                  <a href="tel:+358458525020">+358 45 852 5020</a>
-                </li>
-                <li>
-                  <img src="/img/mail-icon.svg" alt="Sähköposti" />
-                  <a href="mailto:adem@laajenna.fi">adem@laajenna.fi</a>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div>
-            <br />
-            <br />
-
-            <h3 class="section-title book-time-title">Tai varaa tapaaminen</h3>
-            <div
-              id="calendlyWidget"
-              class="calendly-inline-widget"
-              data-url="https://calendly.com/hei-laajenna/30min"
-              style="min-width: 320px; height: 100vh"
-            >
-              <p class="calendly-placeholder">
-                Avaa varauskalenteri tarvittaessa.
+            <div class="contact-title-container">
+              <h2 class="cta-headline">Aloitetaan</h2>
+              <p class="cta-question">
+                Onko yrityksesi valmis laajentumaan verkossa?
               </p>
+            </div>
+
+            <div class="contact-container">
+              <div class="contact-form-container">
+                <div class="section-label cta-label">
+                  <span class="section-tag">Ota yhteyttä</span>
+                </div>
+
+                <form class="contact-form" id="contactForm" novalidate>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="contactName">Nimi</label>
+                      <input
+                        type="text"
+                        id="contactName"
+                        name="name"
+                        placeholder="Matti Meikäläinen"
+                        autocomplete="name"
+                        aria-describedby="formStatus"
+                        required
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="contactEmail">Sähköposti</label>
+                      <input
+                        type="email"
+                        id="contactEmail"
+                        name="email"
+                        placeholder="matti@yritys.fi"
+                        autocomplete="email"
+                        aria-describedby="formStatus"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="contactMessage">Viesti</label>
+                    <textarea
+                      id="contactMessage"
+                      name="message"
+                      placeholder="Kerro projektistasi..."
+                      rows="4"
+                      aria-describedby="formStatus"
+                      required
+                    ></textarea>
+                  </div>
+                  <div class="form-footer">
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      id="formSubmit"
+                    >
+                      <span class="submit-label">Lähetä viesti</span>
+                      <span class="submit-spinner" aria-hidden="true"></span>
+                    </button>
+                    <p
+                      class="form-status"
+                      id="formStatus"
+                      aria-live="polite"
+                    ></p>
+                  </div>
+                </form>
+                <div
+                  class="portfolio-card portfolio-next reveal-up contact-card"
+                  data-delay="3"
+                >
+                  <div class="contact-card-profile-info">
+                    <div class="contact-card-img">
+                      <img
+                        src="/img/Adem.png"
+                        alt="Adem Ottoman"
+                        loading="lazy"
+                        decoding="async"
+                        width="1769"
+                        height="1769"
+                      />
+                    </div>
+                    <div>
+                      <h2>Adem Ottoman</h2>
+                      <p class="contact-card-title">CO-FOUNDER, CEO</p>
+                    </div>
+                  </div>
+                  <div class="contact-card-details">
+                    <ul>
+                      <li>
+                        <img src="/img/phone-icon.svg" alt="Puhelin" />
+                        <a href="tel:+358458525020">+358 45 852 5020</a>
+                      </li>
+                      <li>
+                        <img src="/img/mail-icon.svg" alt="Sähköposti" />
+                        <a href="mailto:adem@laajenna.fi">adem@laajenna.fi</a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="calendly-widget-container">
+                <div>
+                  <!-- <h3 class="section-title book-time-title">
+                    Tai varaa tapaaminen
+                  </h3> -->
+                  <div
+                    id="calendlyWidget"
+                    class="calendly-inline-widget"
+                    data-url="https://calendly.com/hei-laajenna/30min"
+                    style="min-width: 320px; height: 100vh"
+                  >
+                    <p class="calendly-placeholder">
+                      Avaa varauskalenteri tarvittaessa.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
