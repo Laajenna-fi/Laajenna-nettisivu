@@ -98,6 +98,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
     <!-- Bricolage Grotesque: editorial display, optical-size aware. DM Sans: refined body. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
@@ -112,7 +113,7 @@
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
       />
     </noscript>
-    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="styles.css?v=3" />
 
     <!-- JSON-LD: Comprehensive structured data -->
     <script type="application/ld+json">
@@ -287,11 +288,15 @@
     <main id="main-content">
       <!-- ── Hero ──────────────────────────────────────────── -->
       <section class="hero" id="hero">
+        <div class="hero-media" aria-hidden="true">
+          <canvas class="hero-particles" id="heroGroundParticles"></canvas>
+          <div class="hero-particles-overlay"></div>
+        </div>
         <div class="hero-grid-bg" aria-hidden="true"></div>
         <div class="hero-blob" id="heroBlob" aria-hidden="true"></div>
         <div class="hero-noise" aria-hidden="true"></div>
         <!-- Giant watermark — decorative, aria-hidden -->
-        <div class="hero-wordmark" aria-hidden="true">LAAJENNA</div>
+        <!-- <div class="hero-wordmark" aria-hidden="true">LAAJENNA</div> -->
 
         <!-- Playful falling blocks — physics layer, decorative -->
         <div class="hero-physics" id="heroPhysics" aria-hidden="true"></div>
@@ -644,6 +649,20 @@
                       "name": "Urapolku Oy",
                       "description": "Löydä oma ura- tai opiskelupolku tekoälyn avulla",
                       "url": "https://urapolku.fi",
+                      "creator": {
+                        "@type": "Organization",
+                        "name": "Laajenna"
+                      }
+                    }
+                  }
+                  {
+                    "@type": "ListItem",
+                    "position": 4,
+                    "item": {
+                      "@type": "EducationalOccupationalCredential",
+                      "name": "Muuttotiimi.fi",
+                      "description": "Löydä oma ura- tai opiskelupolku tekoälyn avulla",
+                      "url": "https://muuttotiimi.fi",
                       "creator": {
                         "@type": "Organization",
                         "name": "Laajenna"
@@ -1030,11 +1049,125 @@
                   </div>
                 </div>
               </div>
+              <!-- Card: Muuttotiimi -->
+              <div class="portfolio-stack-slot">
+                <div class="portfolio-stack-inner">
+                  <div
+                    class="portfolio-card portfolio-large reveal-up"
+                    data-delay="4"
+                  >
+                    <div class="portfolio-img">
+                      <img
+                        src="img/muuttotiimi.fi.png"
+                        alt="Muuttotiimi — muuttopalvelut pääkaupunkiseudulla"
+                        title="Muuttotiimi — yksityis- ja yritysmuutot"
+                        loading="lazy"
+                        decoding="async"
+                        width="800"
+                        height="600"
+                      />
+                    </div>
+                    <div class="portfolio-label-top">
+                      <span class="portfolio-cat"
+                        >Muuttopalvelu &amp; Brändäys</span
+                      >
+                    </div>
+                    <div class="portfolio-overlay">
+                      <div class="portfolio-info">
+                        <h3>Muuttotiimi.fi</h3>
+                        <p>Yksityis- ja yritysmuutot pääkaupunkiseudulla</p>
+                        <a
+                          href="https://muuttotiimi.fi"
+                          class="portfolio-link"
+                          target="_blank"
+                          rel="noopener"
+                          aria-label="muuttotiimi.fi (avautuu uudessa välilehdessä)"
+                          >muuttotiimi.fi</a
+                        >
+                      </div>
+                    </div>
+                    <span class="portfolio-year-badge">2026</span>
+                    <button
+                      class="portfolio-detail-btn"
+                      aria-expanded="false"
+                      aria-label="Näytä projektin tiedot"
+                    >
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 13 13"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M6.5 1v11M1 6.5h11"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </button>
+                    <div class="portfolio-detail-panel" aria-hidden="true">
+                      <div class="pdp-topbar">
+                        <span class="portfolio-cat"
+                          >Muuttopalvelu &amp; Brändäys</span
+                        >
+                        <button class="pdp-close" aria-label="Sulje">
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 12 12"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M1 1l10 10M11 1L1 11"
+                              stroke="currentColor"
+                              stroke-width="1.5"
+                              stroke-linecap="round"
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                      <div class="pdp-main">
+                        <div class="pdp-info">
+                          <h3 class="pdp-title">Muuttotiimi.fi</h3>
+                          <p class="pdp-desc">
+                            Muuttotiimi hoitaa yksityis- ja yritysmuutot
+                            pääkaupunkiseudulla. Toteutimme sivuston Next.js:llä
+                            ja vastasimme brändäyksestä. Julkaistu Vercelissä.
+                          </p>
+                          <ul class="pdp-services">
+                            <li>Brändäys ja visuaalinen identiteetti</li>
+                            <li>Next.js-sivusto ja nopea deployment</li>
+                            <li>Responsiivinen suunnittelu ja SEO</li>
+                          </ul>
+                          <a
+                            href="https://muuttotiimi.fi"
+                            class="pdp-ext-link"
+                            target="_blank"
+                            rel="noopener"
+                            >muuttotiimi.fi &rarr;</a
+                          >
+                        </div>
+                        <div class="pdp-meta">
+                          <div class="svc-tags">
+                            <span>Next.js</span><span>Brändäys</span
+                            ><span>Vercel</span>
+                          </div>
+                          <span class="pdp-year">2026</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
+
             <!-- /portfolio-stack -->
 
             <!-- Full-width CTA card -->
-            <div class="portfolio-card portfolio-next reveal-up" data-delay="3">
+            <div class="portfolio-card portfolio-next reveal-up" data-delay="4">
               <div class="portfolio-next-inner">
                 <span class="next-label">Seuraava projekti</span>
                 <p class="next-text">
@@ -1486,6 +1619,17 @@
       </section>
     </main>
 
+    <!-- ── Bottom Particle Ground ─────────────────────────── -->
+    <section class="particle-ground-section" aria-hidden="true">
+      <div class="particle-ground-media">
+        <canvas
+          class="particle-ground-canvas"
+          id="footerGroundParticles"
+        ></canvas>
+        <div class="particle-ground-overlay"></div>
+      </div>
+    </section>
+
     <!-- ── Footer ─────────────────────────────────────────── -->
     <footer class="footer">
       <div class="container">
@@ -1502,6 +1646,7 @@
       </div>
     </footer>
 
-    <script src="script.js?v=2"></script>
+    <script src="particle-ground.js?v=1"></script>
+    <script src="script.js?v=4"></script>
   </body>
 </html>

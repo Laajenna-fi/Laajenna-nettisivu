@@ -216,10 +216,79 @@ em {
   justify-content: center;
   padding-top: var(--nav-h);
   overflow: hidden;
+  background: var(--bg);
+}
+
+/* Background particles layer */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg);
+}
+.hero-particles {
+  /* margin-top: 300px; */
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hero-particles-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 12, 16, 0.7) 0%,
+    rgba(8, 12, 16, 0.52) 45%,
+    rgba(8, 12, 16, 0.78) 100%
+  );
+}
+
+.particle-ground-section {
+  position: relative;
+  min-height: clamp(380px, 72vh, 860px);
+  overflow: hidden;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.particle-ground-media {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg);
+}
+.particle-ground-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.particle-ground-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 12, 16, 0.64) 0%,
+    rgba(8, 12, 16, 0.26) 42%,
+    rgba(8, 12, 16, 0.82) 100%
+  );
+}
+
+/* Keep the existing visual layers above the video fallback */
+.hero-grid-bg,
+.hero-blob,
+.hero-noise,
+.hero-wordmark,
+.hero-physics {
+  z-index: 1;
 }
 
 /* Subtle dot grid */
-.hero-grid-bg {
+/* .hero-grid-bg {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -239,7 +308,7 @@ em {
     black 20%,
     transparent 100%
   );
-}
+} */
 
 /* Cursor-following glow */
 .hero-blob {
@@ -254,6 +323,8 @@ em {
   will-change: transform;
   filter: blur(52px);
   opacity: 0.5;
+
+  display: none;
 }
 
 /* Film grain texture */
@@ -292,6 +363,7 @@ em {
   margin-inline: auto;
   padding-inline: clamp(24px, 3.5vw, 56px);
   padding-block: clamp(24px, 4vw, 56px);
+  margin-bottom: 7%;
 }
 
 /* Availability badge */
@@ -382,12 +454,14 @@ em {
 
 .hero-sub {
   font-size: clamp(15px, 1.4vw, 18px);
-  color: var(--text-muted);
+  /* color: var(--text-muted); */
+  color: rgba(255, 255, 255, 0.72);
   line-height: 1.75;
   max-width: 62ch;
   margin-bottom: 28px;
   opacity: 0;
   animation: fadeSlideUp 0.75s var(--ease) 1.1s forwards;
+  text-shadow: 2px 2px 4px rgba(42, 42, 42, 0.63);
 }
 .br-desk {
   display: block;
@@ -878,6 +952,50 @@ em {
 .portfolio-stack .portfolio-large {
   aspect-ratio: auto;
   height: min(72vh, 600px);
+}
+
+/* Custom blue arrow cursor for project links.
+   Uses two SVG data-URIs (normal + hover) and falls back to `auto`.
+   Also force-applies inside the detail-open state to override the
+   circular 'x' cursor. */
+:root {
+  --cursor-arrow:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M6 16H21' stroke='%233B82F6' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M17 10l8 6-8 6' fill='none' stroke='%233B82F6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      7 16,
+    pointer;
+  --cursor-arrow-hover:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M7 20H24' stroke='%233B82F6' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M20 13l9 7-9 7' fill='none' stroke='%233B82F6' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      8 20,
+    pointer;
+}
+
+.portfolio-card .portfolio-link,
+.portfolio-card .pdp-ext-link {
+  cursor: var(--cursor-arrow) !important;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-block;
+}
+
+.portfolio-card .portfolio-link:hover,
+.portfolio-card .pdp-ext-link:hover {
+  cursor: var(--cursor-arrow-hover) !important;
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(1.08);
+}
+
+/* Ensure the link cursor overrides the detail-open global cursor */
+.portfolio-card.detail-open .portfolio-link,
+.portfolio-card.detail-open .pdp-ext-link {
+  cursor: var(--cursor-arrow) !important;
+}
+.portfolio-card.detail-open .portfolio-link:hover,
+.portfolio-card.detail-open .pdp-ext-link:hover {
+  cursor: var(--cursor-arrow-hover) !important;
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(1.08);
 }
 
 @media (prefers-reduced-motion: reduce) {
