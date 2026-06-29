@@ -30,6 +30,439 @@ const reducedMotion = window.matchMedia(
 /* ================================================================
    HERO CURSOR BLOB
 ================================================================ */
+(() => {
+  const canvas = document.getElementById("heroParticles");
+  const hero = document.getElementById("hero");
+  const heroTitle = document.getElementById("heroHeadline");
+  const scrollHint = document.querySelector(".scroll-indicator");
+  const heroSub = document.querySelector(".hero-sub");
+  const heroActions = document.querySelector(".hero-actions");
+  if (!canvas || !hero || reducedMotion || !window.THREE) return;
+
+  const THREE = window.THREE;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 1);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000510);
+  1;
+  const camera = new THREE.PerspectiveCamera(
+    60,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000,
+  );
+  camera.position.set(0, 2, 18);
+  camera.lookAt(0, 0, 0);
+
+  const mouseNDC = new THREE.Vector2(9999, 9999);
+  const mouseWorld = new THREE.Vector2(9999, 9999);
+  let cursorX = -999;
+  let cursorY = -999;
+  let ringX = 0;
+  let ringY = 0;
+  const cursorEl = document.getElementById("cursor");
+  const cursorRingEl = document.getElementById("cursor-ring");
+
+  const ray = new THREE.Raycaster();
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const hit = new THREE.Vector3();
+
+  window.addEventListener("mousemove", (event) => {
+    cursorX = event.clientX;
+    cursorY = event.clientY;
+    mouseNDC.x = (event.clientX / window.innerWidth) * 2 - 1;
+    mouseNDC.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    ray.setFromCamera(mouseNDC, camera);
+    ray.ray.intersectPlane(plane, hit);
+    if (hit) mouseWorld.set(hit.x, hit.z);
+  });
+
+  let scrollProgress = 0;
+  let scrollProgressSmooth = 0;
+  const SCROLL_ZONE = window.innerHeight;
+
+  window.addEventListener("scroll", () => {
+    scrollProgress = Math.min(window.scrollY / SCROLL_ZONE, 1);
+    const heroOpacity = Math.max(0, 1 - scrollProgress / 0.3);
+    if (heroTitle) heroTitle.style.opacity = heroOpacity;
+    if (scrollHint) scrollHint.style.opacity = heroOpacity;
+    if (heroSub) heroSub.style.opacity = heroOpacity;
+    if (heroActions) heroActions.style.opacity = heroOpacity;
+  });
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    },
+    { threshold: 0.15 },
+  );
+  document
+    .querySelectorAll(".section")
+    .forEach((section) => io.observe(section));
+
+  const vertexShader = `
+    uniform float uTime;
+    uniform float uPixelRatio;
+    uniform float uScrollProg;
+    uniform float uTimeOffset;
+    uniform float uYOffset;
+    uniform float uGlobalYOffset;
+    uniform float uSpeedMult;
+    uniform float uAlphaMult;
+    uniform vec3 uColorA;
+    uniform vec3 uColorB;
+    uniform vec3 uColorC;
+    attribute float size;
+    varying vec3 vColor;
+    varying float vAlpha;
+
+    float wave(float x, float z, float t) {
+      float w1 = sin(x * 0.35 + t * 1.1) * 0.9;
+      float w2 = sin(x * 0.18 - t * 0.7 + z * 0.4) * 0.55;
+      float w3 = cos(x * 0.55 + z * 0.25 + t * 0.9) * 0.35;
+      float w4 = sin(z * 0.6 + t * 0.5) * 0.25;
+      return w1 + w2 + w3 + w4;
+    }
+
+    void main() {
+      vec3 pos = position;
+      float lt = uTime * uSpeedMult + uTimeOffset;
+      float baseWaveY = wave(pos.x, pos.z, lt);
+      float waveAmp = 1.0 - smoothstep(0.0, 0.5, uScrollProg);
+      pos.y += uYOffset + uGlobalYOffset + baseWaveY * waveAmp;
+
+      float normX = pos.x / 30.0;
+      float edgeFade = 1.0 - smoothstep(0.55, 1.0, abs(normX));
+
+      float colT = clamp((baseWaveY + 1.8) / 3.6, 0.0, 1.0);
+      vec3 col = mix(uColorA, uColorB, smoothstep(0.0, 0.5, colT));
+      col = mix(col, uColorC, smoothstep(0.72, 1.0, colT));
+      vColor = col;
+
+      float peakBoost = smoothstep(0.6, 1.0, colT) * (1.0 - uScrollProg);
+      float scrollFade = 1.0 - smoothstep(0.85, 1.0, uScrollProg);
+      vAlpha = (0.28 + 0.72 * peakBoost) * edgeFade * scrollFade * uAlphaMult;
+
+      vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+      gl_Position = projectionMatrix * mvPosition;
+      float ps = size * (1.0 + peakBoost * 1.6) * uPixelRatio;
+      gl_PointSize = ps * (14.0 / -mvPosition.z);
+    }
+  `;
+
+  const fragmentShader = `
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+      vec2 uv = gl_PointCoord - 0.5;
+      float d = length(uv);
+      if (d > 0.5) discard;
+      float core = 1.0 - smoothstep(0.0, 0.2, d);
+      float glow = 1.0 - smoothstep(0.1, 0.5, d);
+      float alpha = (core * 0.9 + glow * 0.5) * vAlpha;
+      gl_FragColor = vec4(vColor + core * 0.25, alpha);
+    }
+  `;
+
+  const layerDefs = [
+    {
+      cols: 16,
+      rows: 240,
+      sX: 0.38,
+      sZ: 0.22,
+      yOff: 0.0,
+      tOff: 0.0,
+      speed: 1.0,
+      alpha: 1.0,
+      cA: [0.02, 0.18, 0.95],
+      cB: [0.0, 0.82, 1.0],
+      cC: [0.45, 1.0, 0.6],
+      sizeMin: 1.4,
+      sizeMax: 4.5,
+    },
+    {
+      cols: 12,
+      rows: 220,
+      sX: 0.4,
+      sZ: 0.24,
+      yOff: 1.1,
+      tOff: 1.3,
+      speed: 0.72,
+      alpha: 0.8,
+      cA: [0.15, 0.05, 0.8],
+      cB: [0.4, 0.25, 1.0],
+      cC: [0.7, 0.6, 1.0],
+      sizeMin: 0.9,
+      sizeMax: 3.2,
+    },
+    {
+      cols: 12,
+      rows: 220,
+      sX: 0.4,
+      sZ: 0.24,
+      yOff: -1.0,
+      tOff: 2.7,
+      speed: 1.3,
+      alpha: 0.7,
+      cA: [0.0, 0.3, 0.55],
+      cB: [0.0, 0.88, 0.65],
+      cC: [0.25, 1.0, 0.75],
+      sizeMin: 0.9,
+      sizeMax: 3.0,
+    },
+    {
+      cols: 8,
+      rows: 280,
+      sX: 0.5,
+      sZ: 0.2,
+      yOff: -0.3,
+      tOff: 4.1,
+      speed: 0.5,
+      alpha: 0.55,
+      cA: [0.01, 0.08, 0.6],
+      cB: [0.0, 0.5, 0.95],
+      cC: [0.15, 0.8, 1.0],
+      sizeMin: 0.7,
+      sizeMax: 2.4,
+    },
+    {
+      cols: 18,
+      rows: 180,
+      sX: 0.36,
+      sZ: 0.2,
+      yOff: 0.15,
+      tOff: 0.6,
+      speed: 1.5,
+      alpha: 0.9,
+      cA: [0.0, 0.35, 0.95],
+      cB: [0.0, 0.95, 1.0],
+      cC: [0.8, 1.0, 0.95],
+      sizeMin: 0.8,
+      sizeMax: 2.8,
+    },
+  ];
+
+  const layers = layerDefs.map((definition) => {
+    const cols = definition.cols;
+    const rows = definition.rows;
+    const count = cols * rows;
+    const startX = -(rows * definition.sX) / 2;
+    const startZ = -(cols * definition.sZ) / 2;
+
+    const baseX = new Float32Array(count);
+    const baseZ = new Float32Array(count);
+    const dispX = new Float32Array(count);
+    const dispZ = new Float32Array(count);
+    const velX = new Float32Array(count);
+    const velZ = new Float32Array(count);
+    const explodeX = new Float32Array(count);
+    const explodeZ = new Float32Array(count);
+    const explodeY = new Float32Array(count);
+    const sizes = new Float32Array(count);
+
+    for (let r = 0; r < cols; r += 1) {
+      for (let c = 0; c < rows; c += 1) {
+        const index = r * rows + c;
+        baseX[index] = startX + c * definition.sX;
+        baseZ[index] = startZ + r * definition.sZ;
+        sizes[index] =
+          definition.sizeMin +
+          Math.random() * (definition.sizeMax - definition.sizeMin);
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.sqrt(
+          (baseX[index] / 30) * (baseX[index] / 30) +
+            (baseZ[index] / 5) * (baseZ[index] / 5),
+        );
+        const lateralSpread = 1.5 + dist * 2 + Math.random() * 3;
+        explodeX[index] = Math.cos(angle) * lateralSpread;
+        explodeZ[index] = Math.sin(angle) * lateralSpread * 0.3;
+        explodeY[index] = 3.0 + Math.random() * 14.0;
+      }
+    }
+
+    const positions = new Float32Array(count * 3);
+    const geometry = new THREE.BufferGeometry();
+    const attr = new THREE.BufferAttribute(positions, 3);
+    attr.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute("position", attr);
+    geometry.setAttribute("size", new THREE.BufferAttribute(sizes, 1));
+
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: renderer.getPixelRatio() },
+        uScrollProg: { value: 0 },
+        uTimeOffset: { value: definition.tOff },
+        uYOffset: { value: definition.yOff },
+        uGlobalYOffset: { value: -9 },
+        uSpeedMult: { value: definition.speed },
+        uAlphaMult: { value: definition.alpha },
+        uColorA: { value: new THREE.Vector3(...definition.cA) },
+        uColorB: { value: new THREE.Vector3(...definition.cB) },
+        uColorC: { value: new THREE.Vector3(...definition.cC) },
+      },
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+
+    scene.add(new THREE.Points(geometry, material));
+
+    return {
+      count,
+      baseX,
+      baseZ,
+      dispX,
+      dispZ,
+      velX,
+      velZ,
+      explodeX,
+      explodeZ,
+      explodeY,
+      positions,
+      attr,
+      material,
+    };
+  });
+
+  const bgCount = 400;
+  const bgPos = new Float32Array(bgCount * 3);
+  const bgSizes = new Float32Array(bgCount);
+  for (let i = 0; i < bgCount; i += 1) {
+    bgPos[i * 3] = (Math.random() - 0.5) * 80;
+    bgPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
+    bgPos[i * 3 + 2] = (Math.random() - 0.5) * 20 - 5;
+    bgSizes[i] = Math.random() * 3 + 1;
+  }
+
+  const bgGeo = new THREE.BufferGeometry();
+  bgGeo.setAttribute("position", new THREE.BufferAttribute(bgPos, 3));
+  bgGeo.setAttribute("size", new THREE.BufferAttribute(bgSizes, 1));
+  const bgMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uPixelRatio: { value: renderer.getPixelRatio() },
+    },
+    vertexShader: `attribute float size; uniform float uTime, uPixelRatio;
+      void main(){ vec3 p = position; p.y += sin(uTime * .3 + position.x * .4) * .4;
+      vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
+      gl_PointSize = size * uPixelRatio * (10. / -mv.z); }`,
+    fragmentShader: `void main(){ vec2 uv = gl_PointCoord - .5; float d = length(uv);
+      if(d > .5) discard; gl_FragColor = vec4(.1, .5, 1., (1. - smoothstep(.2, .5, d)) * .15); }`,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  scene.add(new THREE.Points(bgGeo, bgMat));
+
+  const repelRadius = 4.5;
+  const repelStrength = 0.18;
+  const spring = 0.045;
+  const damping = 0.82;
+  const breakBoost = 2.8;
+
+  function easeInOutCubic(x) {
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  }
+
+  const clock = new THREE.Clock();
+
+  const resize = () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    bgMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+    layers.forEach((layer) => {
+      layer.material.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+    });
+  };
+
+  window.addEventListener("resize", resize, { passive: true });
+  resize();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    scrollProgressSmooth += (scrollProgress - scrollProgressSmooth) * 0.06;
+    const sp = easeInOutCubic(scrollProgressSmooth);
+
+    if (heroTitle) {
+      const heroOpacity = Math.max(0, 1 - scrollProgress / 0.3);
+      heroTitle.style.opacity = heroOpacity;
+      if (scrollHint) scrollHint.style.opacity = heroOpacity;
+    }
+
+    const mx = mouseWorld.x;
+    const mz = mouseWorld.y;
+
+    for (const layer of layers) {
+      for (let i = 0; i < layer.count; i += 1) {
+        const px = layer.baseX[i] + layer.dispX[i];
+        const pz = layer.baseZ[i] + layer.dispZ[i];
+
+        const dx = px - mx;
+        const dz = pz - mz;
+        const dist = Math.sqrt(dx * dx + dz * dz);
+
+        if (dist < repelRadius && dist > 0.001) {
+          const norm = 1 - dist / repelRadius;
+          const force = norm * norm * repelStrength * breakBoost;
+          layer.velX[i] += (dx / dist) * force;
+          layer.velZ[i] += (dz / dist) * force;
+        }
+
+        const targetX = layer.explodeX[i] * sp;
+        const targetZ = layer.explodeZ[i] * sp;
+
+        layer.velX[i] -= (layer.dispX[i] - targetX) * spring;
+        layer.velZ[i] -= (layer.dispZ[i] - targetZ) * spring;
+        layer.velX[i] *= damping;
+        layer.velZ[i] *= damping;
+        layer.dispX[i] += layer.velX[i];
+        layer.dispZ[i] += layer.velZ[i];
+
+        layer.positions[i * 3] = layer.baseX[i] + layer.dispX[i];
+        layer.positions[i * 3 + 1] = layer.explodeY[i] * sp;
+        layer.positions[i * 3 + 2] = layer.baseZ[i] + layer.dispZ[i];
+      }
+      layer.attr.needsUpdate = true;
+      layer.material.uniforms.uTime.value = t;
+      layer.material.uniforms.uScrollProg.value = sp;
+      layer.material.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+    }
+
+    bgMat.uniforms.uTime.value = t;
+
+    camera.position.z = 18 - sp * 3;
+    camera.position.y = 2 - sp * 9;
+    camera.position.x = 0;
+    camera.lookAt(0, sp * 6, 0);
+
+    if (cursorEl && cursorRingEl) {
+      cursorEl.style.left = `${cursorX}px`;
+      cursorEl.style.top = `${cursorY}px`;
+      ringX += (cursorX - ringX) * 0.12;
+      ringY += (cursorY - ringY) * 0.12;
+      cursorRingEl.style.left = `${ringX}px`;
+      cursorRingEl.style.top = `${ringY}px`;
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+})();
+
 (function initHeroBlob() {
   const blob = document.getElementById("heroBlob");
   const hero = document.getElementById("hero");

@@ -98,6 +98,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
     <!-- Bricolage Grotesque: editorial display, optical-size aware. DM Sans: refined body. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
@@ -112,7 +113,7 @@
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
       />
     </noscript>
-    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="styles.css?v=3" />
 
     <!-- JSON-LD: Comprehensive structured data -->
     <script type="application/ld+json">
@@ -287,11 +288,15 @@
     <main id="main-content">
       <!-- ── Hero ──────────────────────────────────────────── -->
       <section class="hero" id="hero">
+        <div class="hero-media" aria-hidden="true">
+          <canvas class="hero-particles" id="heroGroundParticles"></canvas>
+          <div class="hero-particles-overlay"></div>
+        </div>
         <div class="hero-grid-bg" aria-hidden="true"></div>
         <div class="hero-blob" id="heroBlob" aria-hidden="true"></div>
         <div class="hero-noise" aria-hidden="true"></div>
         <!-- Giant watermark — decorative, aria-hidden -->
-        <div class="hero-wordmark" aria-hidden="true">LAAJENNA</div>
+        <!-- <div class="hero-wordmark" aria-hidden="true">LAAJENNA</div> -->
 
         <!-- Playful falling blocks — physics layer, decorative -->
         <div class="hero-physics" id="heroPhysics" aria-hidden="true"></div>
@@ -1601,6 +1606,17 @@
       </section>
     </main>
 
+    <!-- ── Bottom Particle Ground ─────────────────────────── -->
+    <section class="particle-ground-section" aria-hidden="true">
+      <div class="particle-ground-media">
+        <canvas
+          class="particle-ground-canvas"
+          id="footerGroundParticles"
+        ></canvas>
+        <div class="particle-ground-overlay"></div>
+      </div>
+    </section>
+
     <!-- ── Footer ─────────────────────────────────────────── -->
     <footer class="footer">
       <div class="container">
@@ -1617,6 +1633,7 @@
       </div>
     </footer>
 
-    <script src="script.js?v=2"></script>
+    <script src="particle-ground.js?v=1"></script>
+    <script src="script.js?v=4"></script>
   </body>
 </html>
