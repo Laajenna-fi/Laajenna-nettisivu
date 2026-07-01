@@ -163,7 +163,7 @@
           vX         = pos.x / 25.0;
           vDisturb   = aDisturb;
 
-          float s       = pow(uScroll, 0.8);
+          float s       = pow(uScroll, 0.35);
           float stagger = clamp((s - aRandPhase * 0.05) / 0.85, 0.0, 1.0);
           pos.x += aRandX * stagger * 4.0;
           pos.y += aRandY * stagger * 3.0;
@@ -199,7 +199,7 @@
           float alpha = 1.0 - smoothstep(0.28, 0.50, d);
 
           float t            = clamp((vHeight + 2.0) / 4.5, 0.0, 1.0);
-          float baseHue      = mix(0.68, 0.52, t);
+          float baseHue      = mix(0.60, 0.52, t);
           float lateralShift = vX * 0.06;
           float seedShift    = (vColorSeed - 0.5) * 0.10;
           float shimmer      = sin(uTime * 0.4 + vColorSeed * 6.28) * 0.03;
