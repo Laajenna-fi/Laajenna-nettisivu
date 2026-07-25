@@ -1508,7 +1508,7 @@ em {
   gap: 6px;
   margin-top: 6px;
 }
-.svc-tags span {
+.svc-tags > span {
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.07em;
@@ -1518,6 +1518,40 @@ em {
   border: 1px solid var(--border);
   padding: 3px 9px;
   border-radius: 4px;
+}
+
+.svc-tags--tech .svc-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+.svc-tags--service > span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+.svc-tags--tech .svc-tag-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  object-fit: contain;
+  display: block;
+}
+
+.svc-tags--tech .svc-tag-label {
+  line-height: 1;
 }
 
 /* ── About column icon container ────────────────────────── */
