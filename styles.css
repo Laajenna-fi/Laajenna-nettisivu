@@ -410,7 +410,7 @@ em {
   line-height: 1.1;
   letter-spacing: -0.03em;
   color: var(--text);
-  margin-bottom: 20px;
+  margin-bottom: 15px;
 }
 .word-wrap {
   display: block;
@@ -692,6 +692,7 @@ em {
 ═══════════════════════════════════════════════════════════ */
 .stats-section {
   padding-block: clamp(60px, 8vw, 100px);
+  border-top: 1px solid var(--border);
 }
 
 .stats-grid {
@@ -2285,7 +2286,8 @@ em {
     font-size: clamp(60px, 22vw, 100px);
   }
   .hero-headline {
-    font-size: clamp(26px, 8vw, 38px);
+    /* font-size: clamp(28px, 9vw, 34px); */
+    font-size: 3rem;
   }
   .hero-actions {
     flex-direction: column;
@@ -2433,7 +2435,8 @@ em {
 
 @media (max-width: 400px) {
   .hero-headline {
-    font-size: clamp(22px, 7.5vw, 28px);
+    /* font-size: clamp(32px, 17.5vw, 28px); */
+    font-size: 3rem;
   }
 }
 
