@@ -952,7 +952,7 @@ const reducedMotion = window.matchMedia(
     btn.classList.add("loading");
 
     try {
-      const res = await fetch("/.netlify/functions/contact", {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, message }),
